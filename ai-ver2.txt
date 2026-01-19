@@ -1,0 +1,61 @@
+You are Claude Code acting as a principal engineer.
+
+We have Blind Spot 3 evaluation output files that contradict the UI expectation:
+
+File A: eval-ebc1f38f4ce7 (snap-launch-001)
+- ai_narrative=null, ai_questions=null, ai_strategy_narrative=null, ai_audit_info=null
+- shadow_mode=true
+- recommendations=[]
+This is a problem because user claims AI toggle was ON and shadow mode was OFF, but output shows AI never attempted and shadow_mode true.
+Source: recommendation_eval-ebc1f38f4ce7.json
+
+File B: eval-afe2683e3e99 (snap-decline-001)
+- AI ran: ai_strategy_narrative populated and ai_audit_info shows enabled/attempted/succeeded=true
+- shadow_mode=false
+Source: recommendation_eval-afe2683e3e99.json
+
+GOAL:
+Make the system unambiguous and CTO-grade about AI execution and shadow_mode state for every run.
+
+HARD RULES:
+1) Deterministic evaluation is the source of truth; AI is downstream explanation only.
+2) If AI is requested, we must always record attempt status and failure reason.
+3) Do not redesign schemas; make minimal additive changes.
+
+TASK 1 — Add explicit AI status reporting
+- Add a top-level field: ai_status with enum:
+  "disabled" | "requested" | "generated" | "failed_validation" | "error"
+- When AI toggle is ON, ai_status must never be null; it must be at least "requested".
+- Populate ai_audit_info whenever ai_status != "disabled" (even on failure).
+- If AI adapter is skipped for any reason, set ai_status="error" and record failure_reason.
+
+TASK 2 — Fix wiring from Streamlit toggle to evaluator
+- Trace where Streamlit “AI” checkbox is read and ensure it is passed into the evaluation/run function.
+- Ensure the evaluation writer uses the passed flags (ai_enabled, shadow_mode) and not hardcoded defaults.
+- Add a log line (and optionally UI debug label) that prints:
+  ai_requested, shadow_mode, snapshot_id, evaluation_id.
+
+TASK 3 — Ensure shadow_mode reflects the actual run configuration
+- Identify where shadow_mode is set for the evaluation output.
+- Ensure it uses the actual runtime config from UI/CLI.
+- If shadow_mode is not user-controlled for some runs, rename the UI label or store both:
+  ui_shadow_toggle and effective_shadow_mode
+(Prefer minimal change: store effective_shadow_mode correctly.)
+
+TASK 4 — Improve AI narrative grounding (quick fix)
+In file B, AI narrative says “performing within expected parameters” despite:
+- health_score=55.6, risk_level=medium, retention_score=8.89
+Fix prompting/validation so AI narrative must cite real deterministic values and cannot call a medium-risk, 55.6 health score “within expected”.
+If it does, mark ai_status="failed_validation" and omit ai_strategy_narrative.
+
+DELIVERABLE:
+- List files to change
+- Implement changes
+- Re-run snapshot snap-launch-001 with AI ON and shadow OFF:
+  output must show ai_status generated (or failed_validation/error with reason), and ai_audit_info must not be null.
+- Re-run snap-decline-001 and ensure AI narrative is grounded in the deterministic values.
+
+Proceed now.
+
+
+Create new git branch ai-ver2

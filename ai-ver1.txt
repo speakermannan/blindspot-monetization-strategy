@@ -1,0 +1,38 @@
+You are Claude Code acting as a senior engineer.
+
+We already implemented deterministic Blind Spot 3 (Strategy Ownership):
+- StrategySnapshot -> StrategyRecommendation (deterministic)
+- ruleset versioning
+- audit logs
+- CLI + Streamlit UI
+
+Now implement the AI layer as an OPTIONAL explanation-only module.
+
+Hard constraints:
+- AI must never modify StrategyRecommendation or any deterministic scores/flags/actions.
+- AI outputs must be a separate object AIStrategyNarrative.
+- AI must be behind a feature flag (off by default).
+- If AI fails schema validation or violates constraints, fall back to deterministic-only output.
+- Add audit log fields for AI usage (model, hashes, latency, valid).
+
+Tasks:
+1) Add Pydantic schema AIStrategyNarrative with fields:
+   executive_summary, what_this_means, evidence_trace, tradeoffs, risks,
+   recommended_questions, safe_experiments, uncertainties, disclaimer.
+2) Create ai/adapter.py that takes StrategySnapshot + StrategyRecommendation + ruleset_version
+   and returns AIStrategyNarrative using a provider abstraction (start with one provider).
+3) Prompt rules:
+   - Return strict JSON only matching AIStrategyNarrative.
+   - Evidence_trace must reference deterministic fields by name/value.
+   - Any claims not grounded must go into uncertainties.
+4) Add validations:
+   - Schema validation
+   - Blocklisted phrases (override, update thresholds, deploy, write back, etc.)
+5) Integrate into CLI with --ai flag; include ai_narrative field only when enabled and valid.
+6) Integrate into Streamlit as a separate “AI Narrative (Optional)” panel with a toggle.
+7) Add tests with mock AI responses and failure cases.
+
+Do not redesign the app, keep changes minimal and clean.
+Proceed by listing the files you will add/change, then implement.
+
+Create new git branch ai-ver1

@@ -1,0 +1,517 @@
+{
+  "evaluation_id": "eval-2c6774379870",
+  "timestamp": "2026-01-17T23:07:15.609779",
+  "ruleset_version": "1.0.0",
+  "game_id": "snap-launch-001",
+  "snapshot_id": "snap-launch-001",
+  "current_posture": {
+    "health_score": 75.02,
+    "risk_level": "low",
+    "lifecycle_fit": 100.0,
+    "trust_alignment": 100.0,
+    "retention_score": 16.33,
+    "monetization_score": 18.34,
+    "trust_score": 18.35,
+    "economy_score": 22.0
+  },
+  "detected_antipatterns": [],
+  "recommendations": [
+    {
+      "action_id": "VALIDATE_RETENTION_COHORTS",
+      "priority": "high",
+      "action": "Validate D1/D7/D30 retention stability weekly vs archetype baseline before scaling monetization",
+      "rationale": "In soft launch, retention patterns are not yet validated. Weekly cohort tracking ensures early signals are stable before committing resources. [Evidence: lifecycle_stage=soft_launch, retention.d1=38.0, retention.d7=15.0, retention.d30=5.0]",
+      "expected_impact": "Early detection of retention issues, confident scaling decisions, and prevention of premature monetization that could harm growth.",
+      "risk_if_ignored": "Scaling monetization on unstable retention could accelerate churn and waste marketing spend on a leaky funnel.",
+      "requires_approval": true,
+      "suggested_timeline": "review_within_7_days"
+    },
+    {
+      "action_id": "SET_TRUST_EARLY_WARNINGS",
+      "priority": "medium",
+      "action": "Monitor refund_rate + complaint_rate with alert bands as early trust drift signals",
+      "rationale": "Trust metrics in soft launch establish baseline expectations. Setting alert bands early catches drift before it becomes critical. [Evidence: lifecycle_stage=soft_launch, trust_posture=balanced, refund_rate=1.5, complaint_rate=0.8]",
+      "expected_impact": "Early warning system for player trust issues, proactive intervention before complaints escalate.",
+      "risk_if_ignored": "Trust issues may compound undetected, leading to sudden review bombing or platform policy violations.",
+      "requires_approval": true,
+      "suggested_timeline": "review_within_7_days"
+    },
+    {
+      "action_id": "MAINTAIN_CONSERVATIVE_OFFER_PACE",
+      "priority": "medium",
+      "action": "Keep offer_frequency_daily within conservative band until D7 retention stabilizes",
+      "rationale": "Aggressive monetization in soft launch can poison early user cohorts. Conservative pacing protects retention while testing monetization appetite. [Evidence: lifecycle_stage=soft_launch, offer_frequency_daily=3.0, retention.d7=15.0]",
+      "expected_impact": "Protected retention metrics, cleaner A/B test results, and preserved option to increase pace after validation.",
+      "risk_if_ignored": "Early cohorts may churn from offer fatigue, skewing retention data and potentially killing organic growth potential.",
+      "requires_approval": true,
+      "suggested_timeline": "review_within_7_days"
+    },
+    {
+      "action_id": "DEFINE_SCALE_CRITERIA",
+      "priority": "medium",
+      "action": "Define target bands for payer_conversion_rate and whale_share_pct before growth ramp",
+      "rationale": "Clear success criteria prevent premature scaling and ensure the monetization model is healthy before growth investment. [Evidence: lifecycle_stage=soft_launch, payer_conversion_rate=2.1, whale_share_pct=35.0]",
+      "expected_impact": "Objective go/no-go criteria for growth phase, alignment across stakeholders on what success looks like.",
+      "risk_if_ignored": "Scaling decisions made on incomplete data or pressure, potentially locking in an unhealthy monetization model.",
+      "requires_approval": true,
+      "suggested_timeline": "review_within_7_days"
+    }
+  ],
+  "confidence": {
+    "score": 70.0,
+    "calibration_note": "Soft launch: results are promising but not yet fully validated. Full data available. Evaluated with ruleset v1.0.0.",
+    "data_completeness": 100.0,
+    "rule_coverage": 100.0,
+    "decision_confidence": 70.0,
+    "lifecycle_cap_applied": "soft_launch cap: 70%"
+  },
+  "explanation_trace": [
+    {
+      "step_number": 1,
+      "component": "HealthScorer",
+      "operation": "score_retention",
+      "inputs": {
+        "archetype": "casual",
+        "retention": {
+          "d1": 38.0,
+          "d7": 15.0,
+          "d30": 5.0
+        }
+      },
+      "output": {
+        "score": 16.33,
+        "details": {
+          "d1_actual": 38.0,
+          "d1_threshold": 40,
+          "d1_ratio": 0.95,
+          "d7_actual": 15.0,
+          "d7_threshold": 15,
+          "d7_ratio": 1.0,
+          "d30_actual": 5.0,
+          "d30_threshold": 5,
+          "d30_ratio": 1.0,
+          "weighted_ratio": 0.98
+        }
+      },
+      "rule_applied": "retention_by_archetype"
+    },
+    {
+      "step_number": 2,
+      "component": "HealthScorer",
+      "operation": "score_monetization",
+      "inputs": {
+        "archetype": "casual",
+        "arpdau": 0.08,
+        "payer_conversion_rate": 2.1,
+        "whale_share_pct": 35.0
+      },
+      "output": {
+        "score": 18.34,
+        "details": {
+          "arpdau": 0.08,
+          "arpdau_thresholds": {
+            "min": 0.05,
+            "good": 0.12,
+            "max": 0.3
+          },
+          "arpdau_score": 7.14,
+          "payer_conversion_rate": 2.1,
+          "payer_thresholds": {
+            "min": 1.0,
+            "good": 3.0,
+            "max": 8.0
+          },
+          "payer_score": 6.2,
+          "whale_share_pct": 35.0,
+          "whale_thresholds": {
+            "healthy": 30,
+            "elevated": 45,
+            "concerning": 55,
+            "critical": 70
+          },
+          "whale_score": 5
+        }
+      },
+      "rule_applied": "monetization_balance"
+    },
+    {
+      "step_number": 3,
+      "component": "HealthScorer",
+      "operation": "score_trust",
+      "inputs": {
+        "trust_posture": "balanced",
+        "refund_rate": 1.5,
+        "complaint_rate": 0.8,
+        "friction_score": 4.5
+      },
+      "output": {
+        "score": 18.35,
+        "details": {
+          "trust_posture": "balanced",
+          "refund_rate": 1.5,
+          "refund_threshold": 2.0,
+          "refund_score": 7.5,
+          "complaint_rate": 0.8,
+          "complaint_threshold": 1.0,
+          "complaint_score": 5.6,
+          "friction_score_value": 4.5,
+          "friction_threshold": 6.0,
+          "friction_score_points": 5.25
+        }
+      },
+      "rule_applied": "trust_by_posture"
+    },
+    {
+      "step_number": 4,
+      "component": "HealthScorer",
+      "operation": "score_economy",
+      "inputs": {
+        "lifecycle_stage": "soft_launch",
+        "economy_inflation_index": 1.02,
+        "offer_frequency_daily": 3.0
+      },
+      "output": {
+        "score": 22.0,
+        "details": {
+          "lifecycle_stage": "soft_launch",
+          "economy_inflation_index": 1.02,
+          "inflation_thresholds": {
+            "deflation_warning": 0.95,
+            "stable_min": 0.98,
+            "stable_max": 1.05,
+            "inflation_warning": 1.1,
+            "inflation_critical": 1.2
+          },
+          "inflation_score": 15,
+          "offer_frequency_daily": 3.0,
+          "offer_threshold": 3,
+          "offer_score": 7.0
+        }
+      },
+      "rule_applied": "economy_health"
+    },
+    {
+      "step_number": 5,
+      "component": "HealthScorer",
+      "operation": "aggregate_final_score",
+      "inputs": {
+        "retention_score": 16.33,
+        "monetization_score": 18.34,
+        "trust_score": 18.35,
+        "economy_score": 22.0
+      },
+      "output": {
+        "total_health_score": 75.02
+      },
+      "rule_applied": null
+    },
+    {
+      "step_number": 6,
+      "component": "AntipatternDetector",
+      "operation": "antipattern_not_triggered",
+      "inputs": {
+        "pattern_id": "PREDATORY_LOOP",
+        "conditions_count": 3
+      },
+      "output": {
+        "detected": false,
+        "breached_count": 0,
+        "evidence": {
+          "whale_share_pct": {
+            "actual": 35.0,
+            "threshold": 50,
+            "operator": "gt",
+            "breached": false
+          },
+          "friction_score": {
+            "actual": 4.5,
+            "threshold": 7,
+            "operator": "gt",
+            "breached": false
+          },
+          "offer_frequency_daily": {
+            "actual": 3.0,
+            "threshold": 8,
+            "operator": "gt",
+            "breached": false
+          }
+        }
+      },
+      "rule_applied": "PREDATORY_LOOP"
+    },
+    {
+      "step_number": 7,
+      "component": "AntipatternDetector",
+      "operation": "antipattern_not_triggered",
+      "inputs": {
+        "pattern_id": "REWARD_IMBALANCE",
+        "conditions_count": 2
+      },
+      "output": {
+        "detected": false,
+        "breached_count": 1,
+        "evidence": {
+          "retention.d7": {
+            "actual": 15.0,
+            "threshold": 20,
+            "operator": "lt",
+            "breached": true
+          },
+          "payer_conversion_rate": {
+            "actual": 2.1,
+            "threshold": 10,
+            "operator": "gt",
+            "breached": false
+          }
+        }
+      },
+      "rule_applied": "REWARD_IMBALANCE"
+    },
+    {
+      "step_number": 8,
+      "component": "AntipatternDetector",
+      "operation": "antipattern_not_triggered",
+      "inputs": {
+        "pattern_id": "EXCESSIVE_FRICTION",
+        "conditions_count": 2
+      },
+      "output": {
+        "detected": false,
+        "breached_count": 0,
+        "evidence": {
+          "friction_score": {
+            "actual": 4.5,
+            "threshold": 8,
+            "operator": "gt",
+            "breached": false
+          },
+          "avg_session_length_min": {
+            "actual": 10.0,
+            "threshold": 5,
+            "operator": "lt",
+            "breached": false
+          }
+        }
+      },
+      "rule_applied": "EXCESSIVE_FRICTION"
+    },
+    {
+      "step_number": 9,
+      "component": "AntipatternDetector",
+      "operation": "antipattern_not_triggered",
+      "inputs": {
+        "pattern_id": "WHALE_DEPENDENCY",
+        "conditions_count": 1
+      },
+      "output": {
+        "detected": false,
+        "breached_count": 0,
+        "evidence": {
+          "whale_share_pct": {
+            "actual": 35.0,
+            "threshold": 60,
+            "operator": "gt",
+            "breached": false
+          }
+        }
+      },
+      "rule_applied": "WHALE_DEPENDENCY"
+    },
+    {
+      "step_number": 10,
+      "component": "AntipatternDetector",
+      "operation": "antipattern_not_triggered",
+      "inputs": {
+        "pattern_id": "AGGRESSIVE_MONETIZATION_EARLY",
+        "conditions_count": 1
+      },
+      "output": {
+        "detected": false,
+        "breached_count": 0,
+        "evidence": {
+          "offer_frequency_daily": {
+            "actual": 3.0,
+            "threshold": 5,
+            "operator": "gt",
+            "breached": false
+          }
+        }
+      },
+      "rule_applied": "AGGRESSIVE_MONETIZATION_EARLY"
+    },
+    {
+      "step_number": 11,
+      "component": "AntipatternDetector",
+      "operation": "skip_rule_context_mismatch",
+      "inputs": {
+        "pattern_id": "TRUST_DRIFT",
+        "context_requirements": "{'trust_posture': [<TrustPosture.CONSERVATIVE: 'conservative'>]}"
+      },
+      "output": {
+        "skipped": true,
+        "reason": "context_mismatch"
+      },
+      "rule_applied": "TRUST_DRIFT"
+    },
+    {
+      "step_number": 12,
+      "component": "AntipatternDetector",
+      "operation": "antipattern_not_triggered",
+      "inputs": {
+        "pattern_id": "ECONOMY_HYPERINFLATION",
+        "conditions_count": 1
+      },
+      "output": {
+        "detected": false,
+        "breached_count": 0,
+        "evidence": {
+          "economy_inflation_index": {
+            "actual": 1.02,
+            "threshold": 1.2,
+            "operator": "gt",
+            "breached": false
+          }
+        }
+      },
+      "rule_applied": "ECONOMY_HYPERINFLATION"
+    },
+    {
+      "step_number": 13,
+      "component": "AntipatternDetector",
+      "operation": "antipattern_not_triggered",
+      "inputs": {
+        "pattern_id": "SESSION_EXHAUSTION",
+        "conditions_count": 2
+      },
+      "output": {
+        "detected": false,
+        "breached_count": 0,
+        "evidence": {
+          "avg_session_length_min": {
+            "actual": 10.0,
+            "threshold": 3,
+            "operator": "lt",
+            "breached": false
+          },
+          "offer_frequency_daily": {
+            "actual": 3.0,
+            "threshold": 6,
+            "operator": "gt",
+            "breached": false
+          }
+        }
+      },
+      "rule_applied": "SESSION_EXHAUSTION"
+    },
+    {
+      "step_number": 14,
+      "component": "AntipatternDetector",
+      "operation": "antipattern_not_triggered",
+      "inputs": {
+        "pattern_id": "CONVERSION_MANIPULATION",
+        "conditions_count": 1
+      },
+      "output": {
+        "detected": false,
+        "breached_count": 0,
+        "evidence": {
+          "payer_conversion_rate": {
+            "actual": 2.1,
+            "threshold": 25,
+            "operator": "gt",
+            "breached": false
+          }
+        }
+      },
+      "rule_applied": "CONVERSION_MANIPULATION"
+    },
+    {
+      "step_number": 15,
+      "component": "AntipatternDetector",
+      "operation": "summarize_detections",
+      "inputs": {
+        "total_rules_evaluated": 9
+      },
+      "output": {
+        "antipatterns_detected": 0,
+        "pattern_ids": []
+      },
+      "rule_applied": null
+    },
+    {
+      "step_number": 16,
+      "component": "RecommendationGenerator",
+      "operation": "finalize_recommendations",
+      "inputs": {
+        "total_generated": 0,
+        "after_dedup": 0
+      },
+      "output": {
+        "final_count": 0,
+        "action_ids": [],
+        "priorities": []
+      },
+      "rule_applied": null
+    }
+  ],
+  "ai_status": "generated",
+  "ai_narrative": "This soft_launch evaluation shows promising early signals with health_score: 75.02 and risk_level: low. However, these results are not yet fully validated. The deterministic analysis provides a baseline, but patterns may shift as the game matures.",
+  "ai_questions": [
+    "How do these metrics compare to last quarter?",
+    "What external factors might be influencing these results?"
+  ],
+  "ai_strategy_narrative": {
+    "generated_at": "2026-01-17T23:07:15.608636",
+    "model_id": "mock/test-model",
+    "generation_latency_ms": 0.3457069396972656,
+    "executive_summary": "This soft_launch evaluation shows promising early signals with health_score: 75.02 and risk_level: low. However, these results are not yet fully validated. The deterministic analysis provides a baseline, but patterns may shift as the game matures.",
+    "what_this_means": "The strategy engine evaluated your game's monetization posture in soft_launch phase. With health_score: 75.02, the early indicators are promising but not yet validated. ARPDAU of 0.08 provides a baseline, but retention cohorts need more time to stabilize. This evaluation establishes monitoring checkpoints rather than definitive assessments.",
+    "evidence_trace": [
+      {
+        "field_name": "health_score",
+        "field_value": "75.02",
+        "interpretation": "Overall strategy health indicator at 75.02/100"
+      },
+      {
+        "field_name": "risk_level",
+        "field_value": "low",
+        "interpretation": "Risk assessment classified as low"
+      },
+      {
+        "field_name": "lifecycle_stage",
+        "field_value": "soft_launch",
+        "interpretation": "Game is in soft_launch phase, affecting confidence calibration"
+      }
+    ],
+    "tradeoffs": [],
+    "risks": [
+      "Market conditions may affect metric interpretation",
+      "Historical trends not captured in snapshot"
+    ],
+    "recommended_questions": [
+      "How do these metrics compare to last quarter?",
+      "What external factors might be influencing these results?"
+    ],
+    "safe_experiments": [],
+    "uncertainties": [
+      "Cannot determine causation from correlation in metrics",
+      "Player segment breakdown not available in snapshot"
+    ],
+    "disclaimer": "This AI-generated narrative is for explanation purposes only. It does not modify the deterministic evaluation results. All recommendations require human review and approval.",
+    "validation_passed": true,
+    "validation_warnings": []
+  },
+  "ai_audit_info": {
+    "enabled": true,
+    "attempted": true,
+    "succeeded": true,
+    "model_id": "mock/test-model",
+    "latency_ms": 0.3457069396972656,
+    "input_hash": "db9c2aab5ef41808",
+    "output_hash": "01918bdae62b5837",
+    "validation_passed": true,
+    "failure_reason": null,
+    "blocklist_violations": []
+  },
+  "shadow_mode": false
+}

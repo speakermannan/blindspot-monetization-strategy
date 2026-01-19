@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git init:*)",
+      "Bash(git checkout:*)",
+      "Bash(python generate_sample_outputs.py:*)",
+      "Bash(pip install:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(python -m strategy_engine.cli:*)",
+      "Bash(PYTHONPATH=src python:*)",
+      "Bash(python -c:*)"
+    ]
+  }
+}

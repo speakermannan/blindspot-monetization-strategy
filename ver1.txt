@@ -1,0 +1,35 @@
+You are Claude Code. Act as a world-class UI/UX designer + front-end engineer (AAA/AA accessibility mindset). You have full independence to improve the UI without me micromanaging.
+
+Context:
+- This is a Streamlit app UI for “Blind Spot 3 - Strategy Review”.
+- Current problem: the “Governance Notice” banner has white text on a very light (near-white) background, making it unreadable (white-on-white). This is unacceptable for CTO-level demo quality.
+- App is dark-themed overall. The banner should visually fit the theme and be extremely readable.
+
+Your task:
+1) Fix the unreadable contrast issue in the Governance Notice banner AND run a quick contrast audit across the screen for any other “light-on-light” or “dark-on-dark” readability problems.
+2) Improve the banner design so it looks premium: clear hierarchy, readable typography, consistent spacing, and intentional color use. Make it look like a “governance callout” (important but not screaming).
+3) Keep it consistent with a modern, clean, executive dark UI. No gimmicks, no loud gradients, no clutter.
+
+Constraints / expectations:
+- Use Streamlit-supported styling (st.markdown with HTML/CSS, st.container, etc.) in a maintainable way.
+- Prefer defining a small set of reusable design tokens (CSS variables) for: background surfaces, text primary/secondary, border, accent, warning/info callouts.
+- Ensure contrast meets WCAG AA at minimum (especially body text).
+- The notice should be readable on different displays (including washed-out laptop screens).
+- Do not change the product meaning or copy, only visual presentation (you can slightly refine microcopy only if necessary for clarity, but keep it minimal).
+
+Deliverables:
+- Create a new git branch: fix/ui-contrast-governance-banner
+- Implement the design fix.
+- Identify the file(s) you changed (likely streamlit_app.py and/or a CSS block).
+- Provide before/after explanation in plain English: what was wrong, what you changed, why it’s better.
+- Include a short “UI quality checklist” you used (contrast, spacing, type hierarchy, consistency).
+
+Start by:
+- Locating where the Governance Notice banner is defined and styled.
+- Then implement the fix.
+- Run the app and visually validate (as best as you can) that the banner is now readable and fits the dark theme.
+
+make sure you create a new git branch moneytization-strategy-ver1
+
+Go.
+

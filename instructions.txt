@@ -1,0 +1,102 @@
+You are Claude Code, acting as a CTO-grade engineer and product architect.
+
+Project:
+Build “Blind Spot 3 — Strategy Ownership” for an AI-assisted game monetization platform (inspired by Xsolla).
+
+Context you must assume is already done and must not re-implement:
+Blind Spot 1 — Decision Ownership
+- Per-player decision execution layer
+- Deterministic logic first
+- AI only estimates confidence/probability and explainability
+- Shadow mode, audit logs, fairness guardrails
+
+Blind Spot 2 — System-Level Player Intelligence
+- Read-only analytics layer (cohorts, scoreboards, anomalies)
+- Deterministic aggregates first
+- AI only for pattern discovery + narrative synthesis
+- No execution, no write-back
+
+Blind Spot 3 must be DISTINCT:
+It is NOT per-player decision execution (Blind Spot 1)
+It is NOT system-level insight dashboards (Blind Spot 2)
+
+Blind Spot 3 definition:
+“Strategy Ownership” — an opinionated, governance-first monetization strategist that helps a studio decide:
+- what monetization strategy posture to run (and what to stop),
+- whether the current strategy is drifting into harmful/low-trust patterns,
+- what the next strategic move should be,
+WITHOUT pushing changes automatically into production.
+
+Design Principles (hard rules):
+1) Deterministic truth first. AI is an amplification layer only.
+2) AI never replaces human judgment prematurely.
+3) Clear separation of concerns: strategy vs insight vs execution.
+4) Strong governance, auditability, and restraint.
+5) CTO/founder-grade thinking; no demo hype.
+6) No write-back into live configs. Output is “recommendations + rationale + evidence + risk”.
+
+What to build (scope):
+A “Strategy Engine” that produces “Strategy Recommendations” for a game’s monetization posture.
+It must:
+- Represent explicit strategy frameworks as deterministic rules/rubrics (e.g., lifecycle stages, trust posture, monetization archetypes).
+- Evaluate strategy health using deterministic scoring (not ML) using input metrics/features that can be passed in.
+- Detect “anti-patterns” deterministically (e.g., excessive friction, predatory loops, reward imbalance) using explicit thresholds/rules.
+- Provide a recommendation object: current posture, risks, next actions (bounded), and confidence (bounded, calibrated).
+- AI layer is OPTIONAL and limited: it may summarize the deterministic evaluation into a narrative and generate “what to ask next” questions.
+- Include strict governance: audit logs, versioned rule sets, explanation traces, and “shadow mode” simulation.
+
+Deliverables:
+1) A clean full-code project (Python) with clear modules, tests, and docs.
+2) A CLI entrypoint that reads a JSON “Game Strategy Snapshot” and outputs a JSON “Strategy Recommendation”.
+3) A minimal Streamlit UI (not a dashboard) that:
+   - Lets the user select a game archetype + lifecycle stage + trust posture
+   - Paste/Upload a snapshot JSON
+   - Shows the recommendation + rationale + risks
+   IMPORTANT: this UI must NOT replicate Blind Spot 2 dashboards. It’s a “strategy review” screen.
+4) Schema definitions:
+   - StrategySnapshot (inputs)
+   - StrategyRecommendation (outputs)
+   - RuleSet + Version metadata
+   - AuditLog entry format
+5) Unit tests for:
+   - scoring logic
+   - anti-pattern detection
+   - output object structure and determinism
+
+Input assumptions:
+- You do NOT need real data sources.
+- Provide mock sample snapshots with realistic fields: ARPDAU, retention D1/D7/D30, payer conversion, whale share %, refund rate, complaint rate, offer frequency, friction score, session length, economy inflation proxy, etc.
+- Strategy engine must be deterministic and reproducible for the same inputs.
+
+Hard separation constraints:
+- No code path may call the Blind Spot 1 decision engine.
+- No code path may call Blind Spot 2 analytics or anomaly detectors.
+- Blind Spot 3 reads a snapshot and outputs strategic recommendations only.
+
+Maturity narrative (include in docs only; don’t implement beyond Phase 1):
+Phase 1 (build now): deterministic strategy rubric + bounded recommendation + auditability
+Phase 2 (tease only): threshold learning (human-approved), rule tuning from outcomes
+Phase 3 (tease only): bounded optimization (still human-approved), portfolio strategy support
+
+Implementation steps:
+A) Create a new git branch named: blindspot3-strategy-ownership
+B) Propose a repo structure first, then implement.
+C) Generate code with strong typing (pydantic preferred), clear interfaces, and docstrings.
+D) Provide a README that explains:
+   - separation of concerns across the three blind spots
+   - how to run CLI + Streamlit
+   - governance model (audit, ruleset versioning)
+E) Provide at least 5 sample StrategySnapshot JSON files and the produced outputs.
+
+Important behavioral constraints:
+- Never introduce AI that can make/execute monetization decisions.
+- Never introduce auto-writeback.
+- Never introduce reinforcement learning.
+- If you add an AI summarizer, it must be behind a flag and must never alter the deterministic recommendation object.
+
+Now begin.
+First output:
+1) Proposed folder structure
+2) The core schemas (StrategySnapshot, StrategyRecommendation)
+3) The deterministic scoring model you will implement (in plain English)
+Then proceed to implement the code.

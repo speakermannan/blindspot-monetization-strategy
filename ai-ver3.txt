@@ -1,0 +1,98 @@
+You are Claude Code acting as a principal engineer. We have Blind Spot 3 (Strategy Ownership) working end-to-end.
+
+We have a recent evaluation output for snap-launch-001 where AI ran successfully:
+- evaluation_id: eval-f738193961fe
+- lifecycle_stage: soft_launch (from explanation_trace step 4 inputs)
+- current_posture.health_score = 88.66, risk_level = low
+- recommendations = []
+- confidence.score = 100.0
+- ai_status = generated, ai_audit_info shows attempted/succeeded = true
+BUT the AI narrative is generic and not grounded:
+- ai_narrative says “performing within expected parameters”
+- ai_strategy_narrative.evidence_trace uses placeholders like “See evaluation”
+Source: recommendation_eval-f738193961fe.json
+
+GOAL:
+Make the system CTO-grade by fixing deterministic credibility first, then tightening AI grounding.
+Keep changes minimal and additive. Do NOT redesign the whole schema.
+
+HARD RULES:
+1) Deterministic evaluation is the source of truth. AI is downstream explanation only.
+2) AI must never modify scores/flags/recommendations.
+3) No write-back, no RL, no autonomous optimization.
+4) MVP quality is OK, but credibility must hold under CTO scrutiny.
+
+TASK A — Fix confidence model (deterministic)
+Problem: In soft_launch, confidence.score must not be 100 even if data is complete.
+
+Implement a two-part confidence model:
+- confidence.data_completeness: existing (based on fields present)
+- confidence.decision_confidence: NEW (trust in conclusions given lifecycle/signal maturity)
+
+Rules (simple deterministic caps):
+- If lifecycle_stage in {"new_launch","soft_launch"}: cap decision_confidence <= 70
+- If lifecycle_stage == "growth": cap <= 85
+- If lifecycle_stage in {"mature","live_ops"}: cap <= 95
+- If lifecycle_stage == "decline": cap <= 85
+- If D30 retention missing: -10
+- If any key metric missing (arpdau, payer_conversion_rate, refund_rate, complaint_rate, offer_frequency_daily, economy_inflation_index): -10 each, max -30
+- Do NOT increase confidence because “no antipatterns detected”
+
+Output changes (minimal):
+- Add confidence.decision_confidence
+- Add confidence.lifecycle_cap_applied (string or number)
+- Set confidence.score = confidence.decision_confidence (keep existing keys)
+- Update confidence.calibration_note to explicitly mention lifecycle uncertainty (e.g., “Soft launch: results are promising but not yet fully validated.”)
+
+TASK B — Add baseline recommendations (deterministic, always-on)
+Problem: recommendations=[] is not strategist-grade. Even healthy soft launch must produce “monitor/validate/guardrail” actions.
+
+Add LifecycleBaselineRecommendationGenerator that ALWAYS emits 3–4 baseline actions based on lifecycle_stage and trust_posture.
+For soft_launch, always include these (wording may be refined, but meaning must match):
+1) VALIDATE_RETENTION_COHORTS — Validate D1/D7/D30 stability weekly vs archetype baseline before scaling monetization.
+2) SET_TRUST_EARLY_WARNINGS — Monitor refund_rate + complaint_rate with alert bands as early trust drift signals.
+3) MAINTAIN_CONSERVATIVE_OFFER_PACE — Keep offer_frequency_daily within conservative band until D7 stabilizes.
+4) DEFINE_SCALE_CRITERIA — Define target bands for payer_conversion_rate and whale_share_pct before growth ramp.
+
+Requirements:
+- These recommendations must be deterministic and reproducible.
+- Include evidence fields in each recommendation (e.g., lifecycle_stage, trust_posture, offer_frequency_daily).
+- Keep existing triggered recommendations (if any) and append baseline ones.
+- Dedup by action_id.
+
+TASK C — Tighten AI grounding (adapter + validation)
+Problem: AI narrative is generic and evidence_trace uses placeholders.
+Fix AI so it must cite deterministic values and respect lifecycle uncertainty.
+
+1) Update AI prompt / adapter:
+- Provide AI the StrategySnapshot + deterministic evaluation.
+- Require that every evidence_trace entry includes exact field name AND exact numeric/string value from deterministic output.
+- Ban placeholders like “See evaluation”.
+- Force lifecycle-aware language: if lifecycle_stage == soft_launch, AI must include a sentence stating results are not fully validated yet.
+
+2) Add post-validation rules (deterministic checks on AI output):
+- If evidence_trace contains “See evaluation” or missing values -> validation_failed.
+- If AI claims “within expected parameters” while lifecycle_stage == soft_launch -> validation_failed (must say “promising but not validated”).
+- If AI does not mention at least 2 concrete deterministic values (e.g., health_score 88.66, risk_level low, offer_frequency_daily 2.0) -> validation_failed.
+- If validation fails: set ai_status="failed_validation", set ai_audit_info.validation_passed=false with failure_reason, and omit ai_strategy_narrative.
+
+Keep schema stable:
+- Keep existing fields (ai_narrative, ai_questions, ai_strategy_narrative, ai_audit_info, ai_status)
+- Only improve content + validation; no big refactors.
+
+DELIVERABLE:
+1) List the files you will change/add.
+2) Implement Tasks A, B, C in that order.
+3) Re-run snap-launch-001 (soft_launch) with AI enabled and show:
+   - confidence.score is capped (<=70) while data_completeness can remain 100
+   - recommendations contains the baseline actions (>=3)
+   - AI narrative is grounded with real values (no placeholders), and explicitly acknowledges soft_launch uncertainty
+4) Re-run snap-decline-001 and ensure AI does NOT call it “within expected parameters” given health_score=55.6 and risk_level=medium.
+
+Do not change unrelated code. Keep it MVP-clean and CTO-presentable.
+Start by locating where confidence.score and recommendations are computed, then implement.
+
+Proceed now.
+
+
+Create new git branch ai-ver3
